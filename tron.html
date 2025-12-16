@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TRON Light Cycles – Championship</title>
+
+<style>
+    body {
+        background-color: #020617;
+        color: #e5e7eb;
+        font-family: Arial, Helvetica, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .game-container {
+        text-align: center;
+    }
+
+    h1 {
+        color: #22d3ee;
+        margin-bottom: 5px;
+    }
+
+    canvas {
+        background-color: #020617;
+        border: 3px solid #22d3ee;
+    }
+
+    .info {
+        margin-top: 8px;
+        font-size: 14px;
+        color: #cbd5f5;
+    }
+
+    .scoreboard {
+        margin-top: 6px;
+        font-size: 16px;
+    }
+
+    button {
+        margin-top: 10px;
+        padding: 8px 16px;
+        background-color: #22d3ee;
+        border: none;
+        color: #020617;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #67e8f9;
+    }
+
+    a {
+        color: #22d3ee;
+        text-decoration: none;
+    }
+</style>
+</head>
+
+<body>
+ <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="resume.html">Resume</a>
+        <a href="tron.html">App</a>
+    </nav>
+<div class="game-container">
+    <h1>TRON Light Cycles</h1>
+    <canvas id="game" width="500" height="500"></canvas>
+
+    <div class="scoreboard">
+        🔵 Blue: <span id="blueScore">0</span> |
+        🟠 Orange: <span id="orangeScore">0</span>
+    </div>
+
+    <div class="info">
+        Blue = Arrow Keys | Orange = WASD<br>
+        First to 10 wins the championship
+    </div>
+
+    <button onclick="restartRound()">Restart Round</button>
+
+    <div class="info">
+        <a href="index.html">Back to Site</a>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const gridSize = 10;
+const tileCount = canvas.width / gridSize;
+const speed = 80;
+const WIN_LIMIT = 10;
+
+let interval;
+let gameRunning = true;
+
+let blueWins = 0;
+let orangeWins = 0;
+
+let player1, player2;
+
+function initPlayers() {
+    player1 = {
+        color: "#22d3ee",
+        direction: "right",
+        trail: [{ x: 10, y: 25 }],
+        alive: true
+    };
+
+    player2 = {
+        color: "#f97316",
+        direction: "left",
+        trail: [{ x: 40, y: 25 }],
+        alive: true
+    };
+
+    gameRunning = true;
+}
+
+function gameLoop() {
+    if (!gameRunning) return;
+    updatePlayer(player1, player2);
+    updatePlayer(player2, player1);
+    draw();
+}
+
+function updatePlayer(player, opponent) {
+    if (!player.alive) return;
+
+    const head = { ...player.trail[0] };
+
+    if (player.direction === "up") head.y--;
+    if (player.direction === "down") head.y++;
+    if (player.direction === "left") head.x--;
+    if (player.direction === "right") head.x++;
+
+    if (
+        head.x < 0 || head.y < 0 ||
+        head.x >= tileCount || head.y >= tileCount ||
+        player.trail.some(s => s.x === head.x && s.y === head.y) ||
+        opponent.trail.some(s => s.x === head.x && s.y === head.y)
+    ) {
+        player.alive = false;
+        endRound();
+        return;
+    }
+
+    player.trail.unshift(head);
+}
+
+function draw() {
+    ctx.fillStyle = "#020617";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawTrail(player1);
+    drawTrail(player2);
+}
+
+function drawTrail(player) {
+    ctx.fillStyle = player.color;
+    player.trail.forEach(seg => {
+        ctx.fillRect(seg.x * gridSize, seg.y * gridSize, gridSize - 1, gridSize - 1);
+    });
+}
+
+function endRound() {
+    gameRunning = false;
+
+    let message = "Draw!";
+    if (player1.alive && !player2.alive) {
+        blueWins++;
+        message = "🔵 BLUE WINS!";
+    }
+    if (player2.alive && !player1.alive) {
+        orangeWins++;
+        message = "🟠 ORANGE WINS!";
+    }
+
+    document.getElementById("blueScore").textContent = blueWins;
+    document.getElementById("orangeScore").textContent = orangeWins;
+
+    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#22d3ee";
+    ctx.font = "28px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(message, canvas.width / 2, canvas.height / 2);
+
+    if (blueWins >= WIN_LIMIT || orangeWins >= WIN_LIMIT) {
+        setTimeout(finalWinScreen, 1200);
+    }
+}
+
+function finalWinScreen() {
+    clearInterval(interval);
+
+    ctx.fillStyle = "rgba(0,0,0,0.85)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#facc15";
+    ctx.font = "36px Arial";
+    ctx.textAlign = "center";
+
+    const champ = blueWins >= WIN_LIMIT ? "🔵 BLUE" : "🟠 ORANGE";
+    ctx.fillText(`${champ} WINS THE CHAMPIONSHIP`, canvas.width / 2, canvas.height / 2);
+    ctx.font = "18px Arial";
+    ctx.fillText("Press Restart to reset scores", canvas.width / 2, canvas.height / 2 + 40);
+}
+
+function restartRound() {
+    if (blueWins >= WIN_LIMIT || orangeWins >= WIN_LIMIT) {
+        blueWins = 0;
+        orangeWins = 0;
+        document.getElementById("blueScore").textContent = 0;
+        document.getElementById("orangeScore").textContent = 0;
+    }
+
+    initPlayers();
+}
+
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp" && player1.direction !== "down") player1.direction = "up";
+    if (e.key === "ArrowDown" && player1.direction !== "up") player1.direction = "down";
+    if (e.key === "ArrowLeft" && player1.direction !== "right") player1.direction = "left";
+    if (e.key === "ArrowRight" && player1.direction !== "left") player1.direction = "right";
+
+    if (e.key === "w" && player2.direction !== "down") player2.direction = "up";
+    if (e.key === "s" && player2.direction !== "up") player2.direction = "down";
+    if (e.key === "a" && player2.direction !== "right") player2.direction = "left";
+    if (e.key === "d" && player2.direction !== "left") player2.direction = "right";
+});
+
+initPlayers();
+interval = setInterval(gameLoop, speed);
+</script>
+
+</body>
+</html>

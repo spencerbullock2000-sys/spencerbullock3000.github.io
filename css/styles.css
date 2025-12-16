@@ -1,0 +1,119 @@
+/* ------------------------------
+   GLOBAL STYLES
+--------------------------------*/
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #0f172a; /* dark blue background */
+    color: #e5e7eb;
+}
+
+/* ------------------------------
+   NAVIGATION BAR
+--------------------------------*/
+
+nav {
+    background: linear-gradient(to right, #1e3a8a, #2563eb);
+    padding: 12px 0;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-links li {
+    margin: 0 24px;
+}
+
+.nav-links a {
+    color: #facc15; /* gold */
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.nav-links a:hover {
+    color: #fde68a;
+}
+
+/* ------------------------------
+   HERO / BANNER
+--------------------------------*/
+
+header {
+    background: linear-gradient(
+        rgba(0, 0, 0, 0.6),
+        rgba(0, 0, 0, 0.6)
+    ),
+    url("../images/clash-banner.jpg");
+    background-size: cover;
+    background-position: center;
+    padding: 80px 20px;
+    text-align: center;
+    border-bottom: 4px solid #facc15;
+}
+
+header h1 {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    color: #facc15;
+}
+
+header p {
+    font-size: 1.2rem;
+    color: #e5e7eb;
+}
+
+/* ------------------------------
+   MAIN CONTENT
+--------------------------------*/
+
+main {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+section {
+    background-color: #020617;
+    padding: 25px;
+    margin-bottom: 30px;
+    border-radius: 12px;
+    border-left: 5px solid #2563eb;
+}
+
+section h2 {
+    color: #38bdf8;
+    margin-top: 0;
+}
+
+section p {
+    line-height: 1.7;
+}
+
+/* ------------------------------
+   SKILLS LIST
+--------------------------------*/
+
+ul {
+    padding-left: 20px;
+}
+
+li {
+    margin-bottom: 10px;
+}
+
+.tableau-only {
+    margin: 50px auto;
+    max-width: 1000px;
+    padding: 20px;
+}
+
+.tableau-only iframe {
+    border: 2px solid #444;
+}
